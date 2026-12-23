@@ -1,0 +1,18 @@
+[workspace]
+members = ["core", "app"]
+resolver = "2"
+
+[workspace.package]
+version = "0.4.0"
+edition = "2021"
+license = "MIT"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+
+# 调试运行时也让解码和频谱跑得动
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,5 @@
+# Windows：把 C 运行库编进程序里，别的电脑不用另装 VC++ 运行库
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

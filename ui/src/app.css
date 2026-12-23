@@ -1,0 +1,472 @@
+/* 颜色、圆角、动效都在这里调 */
+@font-face {
+  /* 频谱方块和转圈字形，自己画的（tools/glyphs.py），各系统上宽度一致 */
+  font-family: 'Taoyin Glyphs';
+  src: url('/glyphs.ttf');
+  font-display: block;
+}
+
+:root {
+  --rail: 80px;
+  /* 每一页左右留多宽。都用这个，换页时标题才不会左右跳 */
+  --page: 22px;
+  /* 圆角成套：外圈 = 内圈 + 间距，套在一起时弧线是平行的 */
+  --r-card: 24px;
+  --r-panel: 20px;
+  --r-menu: 14px;
+  --r-key: 9px;
+  /* 封面圆角按边长的比例走，多大的封面都一样；这是给封面底下的阴影用的 */
+  --r-tile: 24%;
+  --paper: #faf9f5;
+  --side: #f5f0e8;
+  --card: #fffefb;
+  --sunk: #efe9de;
+  /* 一排里选中的那个，比底色浮起来一点 */
+  --lift: #fffefb;
+  --ink: #141413;
+  --soft: #65615a;
+  --faint: #b0aea5;
+  --line: rgb(20 20 19 / 0.1);
+  --hover: rgb(20 20 19 / 0.045);
+  --press: rgb(20 20 19 / 0.085);
+  --clay: #cc785c;
+  --clay-deep: #a9583e;
+  --clay-text: #a14f35;
+  /* 聚焦时外面那圈光，和正在放的那行的底色 */
+  --glow: rgb(204 120 92 / 0.16);
+  --tint: rgb(204 120 92 / 0.09);
+  --tip: #2b2925;
+  --shadow: 0 1px 2px rgb(60 40 25 / 0.06), 0 8px 28px rgb(60 40 25 / 0.1);
+  --serif: ui-serif, 'New York', 'Songti SC', 'Noto Serif CJK SC', serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, 'DejaVu Sans Mono', 'PingFang SC', monospace;
+  --glyph: 'Taoyin Glyphs', Menlo, 'DejaVu Sans Mono', ui-monospace, monospace;
+  --ease: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --spring: cubic-bezier(0.3, 1.6, 0.5, 1);
+  color-scheme: light;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.104, 0.337, 0.602, 0.835, 1.006, 1.106, 1.145, 1.141, 1.111, 1.073, 1.036, 1.007, 0.988, 0.98, 0.978, 0.982, 0.987, 0.993, 0.998, 1.001, 1.003, 1.003, 1.003, 1.002, 1.001, 1);
+  }
+}
+:root[data-theme='dark'] {
+  --paper: #1f1e1b;
+  --side: #181715;
+  --card: #2b2925;
+  --sunk: #353129;
+  --lift: #4d473d;
+  --ink: #f3f0e8;
+  --soft: #aaa69b;
+  --faint: #6c685f;
+  --line: rgb(250 249 245 / 0.1);
+  --hover: rgb(250 249 245 / 0.05);
+  --press: rgb(250 249 245 / 0.1);
+  --clay: #d2815f;
+  --clay-deep: #ad5b41;
+  --clay-text: #e39a7c;
+  --tip: #48423a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 10px 34px rgb(0 0 0 / 0.38);
+  color-scheme: dark;
+}
+
+/* 另外几种釉色 */
+:root[data-accent='moss'] {
+  --clay: #7b8f5f;
+  --clay-deep: #5f7345;
+  --clay-text: #536639;
+  --glow: rgb(123 143 95 / 0.2);
+  --tint: rgb(123 143 95 / 0.12);
+}
+:root[data-accent='lake'] {
+  --clay: #5f8b9c;
+  --clay-deep: #456f7f;
+  --clay-text: #386475;
+  --glow: rgb(95 139 156 / 0.2);
+  --tint: rgb(95 139 156 / 0.11);
+}
+:root[data-accent='plum'] {
+  --clay: #a3687e;
+  --clay-deep: #864d62;
+  --clay-text: #7c4459;
+  --glow: rgb(163 104 126 / 0.18);
+  --tint: rgb(163 104 126 / 0.1);
+}
+:root[data-accent='gold'] {
+  --clay: #b08340;
+  --clay-deep: #8c652b;
+  --clay-text: #7c5823;
+  --glow: rgb(176 131 64 / 0.2);
+  --tint: rgb(176 131 64 / 0.11);
+}
+:root[data-theme='dark'][data-accent='moss'] {
+  --clay-text: #aabd8c;
+}
+:root[data-theme='dark'][data-accent='lake'] {
+  --clay-text: #8fbccd;
+}
+:root[data-theme='dark'][data-accent='plum'] {
+  --clay-text: #d59ab0;
+}
+:root[data-theme='dark'][data-accent='gold'] {
+  --clay-text: #dcb377;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --page: 12px;
+  }
+}
+:root:not([data-os='mac']) {
+  --rail: 62px;
+}
+:root[data-os='windows'] {
+  --serif: Georgia, 'Noto Serif SC', 'Source Han Serif SC', STZhongsong, SimSun, serif;
+  --sans: 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --mono: 'Cascadia Mono', Consolas, 'Microsoft YaHei UI', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html,
+body,
+#app {
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
+  overscroll-behavior: none;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 14px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+h1,
+h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.cut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 按键手感：按下很快、很实；松手时弹回来 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--r-key);
+  background: transparent;
+  color: var(--soft);
+  transition:
+    transform 0.5s var(--spring),
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.btn:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.btn[data-down] {
+  transform: scale(0.955);
+  background: var(--press);
+  transition-duration: 0.07s;
+}
+.btn.icon {
+  width: 34px;
+  padding: 0;
+  flex: none;
+}
+.btn.icon[data-down] {
+  transform: scale(0.88);
+}
+.btn.on {
+  color: var(--clay-text);
+}
+.btn.line {
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.btn.line:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 2px 8px rgb(60 40 25 / 0.08);
+}
+.btn.clay {
+  background: var(--clay-deep);
+  color: #fffaf3;
+}
+.btn.clay:hover {
+  background: color-mix(in srgb, var(--clay-deep) 92%, black);
+  box-shadow: 0 3px 12px var(--glow);
+}
+.btn.clay[data-down] {
+  background: color-mix(in srgb, var(--clay-deep) 82%, black);
+  box-shadow: none;
+}
+.btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+:focus-visible {
+  outline: 1.5px solid var(--clay);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+/* 页头：每一页都是这个样子 */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 8px 18px;
+}
+:root:not([data-os='mac']) .head {
+  padding-top: 22px;
+}
+.head > .grow {
+  flex: 1;
+  min-width: 0;
+}
+.head h1 {
+  font-size: 30px;
+  line-height: 1.3;
+}
+.head p {
+  color: var(--soft);
+  font-size: 13px;
+}
+.head.tall {
+  gap: 18px;
+}
+
+/* 小圆片：几档里挑一个 */
+.chip {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--sunk);
+  color: var(--ink);
+  font-size: 12.5px;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    scale 0.4s var(--spring);
+}
+.chip:hover {
+  background: var(--press);
+}
+.chip[data-down] {
+  scale: 0.93;
+}
+.chip.on {
+  background: var(--clay-deep);
+  color: #fffdf8;
+}
+.chip:disabled {
+  opacity: 0.4;
+}
+
+/* 填字的格子 */
+.text,
+select {
+  width: 100%;
+  height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--r-key);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.text:focus {
+  outline: 0;
+  box-shadow:
+    inset 0 0 0 1px var(--clay),
+    0 0 0 3px var(--glow);
+}
+.text::placeholder {
+  color: var(--soft);
+}
+select {
+  width: auto;
+  max-width: 260px;
+  padding-right: 28px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23908b80' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M3 4.500l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 10px center;
+}
+
+/* 拎着一首歌的时候 */
+.ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 240px;
+  padding: 6px 13px 6px 6px;
+  border-radius: 13px;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--shadow);
+  pointer-events: none;
+  animation: rise 0.25s var(--ease);
+}
+.ghost > :first-child {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-tile);
+}
+[data-carry] * {
+  cursor: grabbing !important;
+}
+.hint {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--clay);
+  border-radius: inherit;
+  background: var(--card);
+  color: var(--clay-text);
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.16s;
+  pointer-events: none;
+}
+[data-over] > .hint {
+  opacity: 0.94;
+}
+
+/* 悬停提示 */
+[data-tip] {
+  position: relative;
+}
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  z-index: 50;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--tip);
+  color: #f3f0e8;
+  font: 11.5px/1.5 var(--sans);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 0.14s,
+    transform 0.2s var(--ease);
+  pointer-events: none;
+}
+[data-tip]:hover::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition-delay: 0.55s;
+}
+/* 刚看过一个提示，挪到旁边立刻显示下一个 */
+[data-warm] [data-tip]:hover::after {
+  transition-delay: 0s;
+}
+[data-tip].tip-end::after {
+  left: auto;
+  right: 0;
+  transform: translate(0, 4px);
+}
+[data-tip].tip-end:hover::after {
+  transform: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* 流光文字：正在进行的状态 */
+.shimmer {
+  background: linear-gradient(90deg, var(--clay-text) 38%, var(--faint) 50%, var(--clay-text) 62%) 0 0 / 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* 分成 28 格走，像终端一样一跳一跳，也省得每一帧都重画文字 */
+  animation: shimmer 2.4s steps(28) infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+.rise {
+  animation: rise 0.42s var(--ease) backwards;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 9px;
+  background: var(--line) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .btn[data-down] {
+    transform: none;
+  }
+}

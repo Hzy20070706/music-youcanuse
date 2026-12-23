@@ -1,0 +1,23 @@
+[package]
+name = "taoyin-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ape-decoder = "0.3"
+encoding_rs = "0.8"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+md-5 = "0.10"
+lofty = "0.26"
+opus-pure = "0.2"
+oxideav-wavpack = "0.0.6"
+pinyin = "0.10"
+quick-xml = "0.42"
+rodio = { version = "0.23", default-features = false, features = [
+  "playback", "mp3", "mp4", "flac", "vorbis", "wav", "symphonia-alac", "symphonia-aiff",
+] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "3", default-features = false, features = ["native-tls", "json"] }
+walkdir = "2"
